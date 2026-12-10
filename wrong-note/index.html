@@ -1,0 +1,3098 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNTI2MzY5MzQzNzA4NDkzOTkxMCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2U2Yjk5NGU0MWI0NzUyNjNfaW5kZXguaHRtbC0yMzIifSwiZXhwIjoxNzk2ODczNjIxLCJpYXQiOjE3OTY4NzAwMjEsImFsZyI6IlJTMjU2In0.gTGkxW0SIL9EpR05LXFYlmTjV5HiPpIqAcN1FAVQw8D6Ap8raxQG2HSo-GnBeroq9zn4r8V3PaRjfO8S0TApiRtV2VTJY0FzAnb4VbHFzG4hfRhB3Gsz5akzW1PHUDD4e8m7yWucsPOusKE9YRIlZOZlIHEDXQtuvOlhWRcsbrkVMScPB505MsjccKefeyRF4HJrDzuhDii0HkFAhERWLh98xWJGdLeMlwOZG6xivaoZzokyw3ZLHDzgYYadJTMxBn4vrmfo0hM1MiiRvdkevmCDZf38onEDH-gdS236iuOaC1VKdiJ99bvxU8IszVjLaBQdlNROrSzU3wcmimZGmw","c_e6b994e41b475263_index.html-232")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>애니 마추기 — 나만의 애니메이션 캐릭터 퀴즈</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    }
+    .quiz-card-shadow {
+      box-shadow: 0 22px 45px -15px rgba(79, 70, 229, 0.14), 0 4px 14px -4px rgba(15, 23, 42, 0.06);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.36s ease-in-out;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.-bottom-32{bottom:-8rem}.-left-24{left:-6rem}.-right-24{right:-6rem}.-top-32{top:-8rem}.bottom-5{bottom:1.25rem}.left-1\/3{left:33.333333%}.right-5{right:1.25rem}.top-0{top:0px}.top-1\/3{top:33.333333%}.-z-10{z-index:-10}.z-10{z-index:10}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[3\/4\]{aspect-ratio:3/4}.h-10{height:2.5rem}.h-16{height:4rem}.h-2\.5{height:0.625rem}.h-72{height:18rem}.h-8{height:2rem}.h-96{height:24rem}.h-full{height:100%}.max-h-60{max-height:15rem}.max-h-\[380px\]{max-height:380px}.min-h-screen{min-height:100vh}.w-0{width:0px}.w-10{width:2.5rem}.w-60{width:15rem}.w-8{width:2rem}.w-96{width:24rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-6xl{max-width:72rem}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-t-transparent{border-top-color:transparent}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-100\/60{background-color:rgb(254 243 199 / 0.6)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-200\/45{background-color:rgb(199 210 254 / 0.45)}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-sky-200\/50{background-color:rgb(186 230 253 / 0.5)}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.bg-slate-50\/90{background-color:rgb(248 250 252 / 0.9)}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-sky-50{--tw-gradient-from:#f0f9ff var(--tw-gradient-from-position);--tw-gradient-to:rgb(240 249 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-500{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-white{--tw-gradient-to:rgb(255 255 255 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fff var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-violet-500{--tw-gradient-to:rgb(139 92 246 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #8b5cf6 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-violet-600{--tw-gradient-to:rgb(124 58 237 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #7c3aed var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-indigo-50{--tw-gradient-to:#eef2ff var(--tw-gradient-to-position)}.to-sky-500{--tw-gradient-to:#0ea5e9 var(--tw-gradient-to-position)}.to-sky-600{--tw-gradient-to:#0284c7 var(--tw-gradient-to-position)}.to-violet-600{--tw-gradient-to:#7c3aed var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.object-cover{object-fit:cover}.object-top{object-position:top}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-orange-500{--tw-text-opacity:1;color:rgb(249 115 22 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/20{--tw-shadow-color:rgb(245 158 11 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-600\/20{--tw-shadow-color:rgb(5 150 105 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-500\/25{--tw-shadow-color:rgb(99 102 241 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-600\/20{--tw-shadow-color:rgb(79 70 229 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-600\/25{--tw-shadow-color:rgb(79 70 229 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-indigo-200 *::selection{--tw-bg-opacity:1;background-color:rgb(199 210 254 / var(--tw-bg-opacity, 1))}.selection\:text-indigo-900 *::selection{--tw-text-opacity:1;color:rgb(49 46 129 / var(--tw-text-opacity, 1))}.selection\:bg-indigo-200::selection{--tw-bg-opacity:1;background-color:rgb(199 210 254 / var(--tw-bg-opacity, 1))}.selection\:text-indigo-900::selection{--tw-text-opacity:1;color:rgb(49 46 129 / var(--tw-text-opacity, 1))}.file\:mr-3::file-selector-button{margin-right:0.75rem}.file\:rounded-xl::file-selector-button{border-radius:0.75rem}.file\:border-0::file-selector-button{border-width:0px}.file\:bg-indigo-50::file-selector-button{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.file\:px-3::file-selector-button{padding-left:0.75rem;padding-right:0.75rem}.file\:py-2::file-selector-button{padding-top:0.5rem;padding-bottom:0.5rem}.file\:text-xs::file-selector-button{font-size:0.75rem;line-height:1rem}.file\:font-bold::file-selector-button{font-weight:700}.file\:text-indigo-700::file-selector-button{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.hover\:border-indigo-300:hover{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.hover\:from-indigo-500:hover{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-violet-500:hover{--tw-gradient-to:#8b5cf6 var(--tw-gradient-to-position)}.hover\:text-indigo-500:hover{--tw-text-opacity:1;color:rgb(99 102 241 / var(--tw-text-opacity, 1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.hover\:text-indigo-700:hover{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.hover\:file\:bg-indigo-100::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.focus\:border-indigo-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-4:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500\/15:focus{--tw-ring-color:rgb(99 102 241 / 0.15)}.focus\:ring-indigo-500\/20:focus{--tw-ring-color:rgb(99 102 241 / 0.2)}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:from-slate-200:disabled{--tw-gradient-from:#e2e8f0 var(--tw-gradient-from-position);--tw-gradient-to:rgb(226 232 240 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.disabled\:to-slate-200:disabled{--tw-gradient-to:#e2e8f0 var(--tw-gradient-to-position)}.disabled\:text-slate-400:disabled{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.disabled\:shadow-none:disabled{--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline-flex{display:inline-flex}.sm\:h-80{height:20rem}.sm\:w-72{width:18rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-3{gap:0.75rem}.sm\:gap-4{gap:1rem}.sm\:gap-6{gap:1.5rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:hidden{display:none}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:w-80{width:20rem}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}}</style></head>
+<body class="min-h-screen bg-gradient-to-br from-sky-50 via-white to-indigo-50 text-slate-900 selection:bg-indigo-200 selection:text-indigo-900">
+  <!-- 상단 배경 장식 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-32 -left-24 w-96 h-96 bg-indigo-200/45 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -right-24 w-96 h-96 bg-sky-200/50 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-amber-100/60 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button id="brand-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-500 flex items-center justify-center shadow-md shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+          <span class="text-xl" aria-hidden="true">✨</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-lg sm:text-xl tracking-tight text-slate-900">애니 마추기</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-200">
+              LIGHT EDITION
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">내가 본 애니메이션 리스트로 만드는 랜덤 캐릭터 퀴즈</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="copy-source-code-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 shadow-sm transition flex items-center gap-1.5" title="전체 HTML 코드 복사">
+          <span>📋</span>
+          <span class="hidden md:inline">코드 복사</span>
+          <span class="md:hidden">복사</span>
+        </button>
+        <button id="open-custom-char-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition flex items-center gap-1.5">
+          <span>🖼️</span>
+          <span class="hidden md:inline">직접 캐릭터 추가</span>
+          <span class="md:hidden">직접 추가</span>
+        </button>
+        <button id="open-alias-modal-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition flex items-center gap-1.5">
+          <span>🏷️</span>
+          <span class="hidden md:inline">내 정답 사전</span>
+          <span id="alias-count-badge" class="px-1.5 py-0.2 rounded-md text-[11px] bg-indigo-100 text-indigo-700 font-bold">0</span>
+        </button>
+        <button id="nav-setup-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition">
+          내 애니 목록
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- 알림 배너 영역 -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"><div class="pointer-events-auto px-4 py-3 rounded-2xl border bg-emerald-600 border-emerald-500 text-white shadow-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-2 animate-pop-in"><span>전체 HTML 코드가 클립보드에 복사되었습니다!</span></div></div>
+
+    <!-- ==================== 화면 1: 애니 리스트 설정 및 퀴즈 시작 ==================== -->
+    <section id="setup-view" class="space-y-6">
+      <!-- 히어로 / 요약 카드 -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-2.5 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">
+              <span>⚡</span>
+              <span>성/이름 순서·별명·이름 단독 인정 · 일본어 발음 확장 · 흑백 만화 컷 자동 보정</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight text-slate-900">
+              지금까지 본 애니 리스트를 넣고<br class="hidden sm:block">
+              <span class="bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-600 bg-clip-text text-transparent">랜덤 캐릭터 퀴즈</span>를 시작하세요!
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              애니메이션 제목을 추가하면 등장 캐릭터들의 이미지를 불러와 랜덤으로 출제합니다.
+              한국어/일본어 발음, 성·이름 뒤바뀐 표기, 이름만 입력, 캐릭터 별명·이명까지 모두 정답으로 인식합니다.
+            </p>
+          </div>
+
+          <!-- 빠른 퀴즈 시작 패널 -->
+          <div class="bg-slate-50/90 border border-slate-200/90 rounded-2xl p-4 sm:p-5 lg:w-80 shrink-0 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between text-xs text-slate-600 font-semibold">
+              <span>선택된 캐릭터 풀</span>
+              <span id="pool-count-label" class="text-sm font-black text-indigo-600">0명</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">문제 수</label>
+                <select id="question-count-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+                  <option value="10">10문제</option>
+                  <option value="15">15문제</option>
+                  <option value="20" selected="">20문제</option>
+                  <option value="30">30문제</option>
+                  <option value="50">50문제</option>
+                  <option value="999">전체 풀</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">제한 시간</label>
+                <select id="timer-mode-select" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+                  <option value="0" selected="">무제한</option>
+                  <option value="10">문제당 10초</option>
+                  <option value="15">문제당 15초</option>
+                  <option value="20">문제당 20초</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="start-quiz-btn" disabled="" class="w-full py-3.5 px-4 rounded-2xl font-black text-base bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-400 disabled:shadow-none text-white shadow-lg shadow-indigo-600/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+              <span>🎮</span>
+              <span>퀴즈 바로 시작</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2열 그리드: 좌측(애니 추가 & 추천), 우측(내 애니 목록 & 캐릭터 미리보기) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 좌측 7컬럼: 검색 및 일괄 추가 -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- 단일 검색 추가 -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold flex items-center gap-2 text-slate-900">
+                <span>🔎</span>
+                <span>애니메이션 검색 및 추가</span>
+              </h2>
+              <span class="text-xs font-medium text-slate-500">한국어 · 영어 · 일본어 제목 지원</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="single-anime-input" type="text" placeholder="예: 기생수, 주술회전, 최애의 아이, 장송의 프리렌, 나루토..." class="flex-1 bg-white border border-slate-300 rounded-2xl px-4 py-3 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+              <button id="add-single-anime-btn" class="px-5 py-3 rounded-2xl font-bold text-sm sm:text-base bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition shrink-0 flex items-center justify-center gap-1.5">
+                <span>+</span>
+                <span>목록에 추가</span>
+              </button>
+            </div>
+
+            <!-- 인기 애니 원클릭 추가 칩 -->
+            <div class="space-y-2 pt-1">
+              <p class="text-xs font-bold text-slate-500">인기 애니메이션 빠른 추가 (클릭하면 즉시 추가)</p>
+              <div id="popular-chips" class="flex flex-wrap gap-2"><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 기생수</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 귀멸의 칼날</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 주술회전</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 최애의 아이</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 장송의 프리렌</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 체인소맨</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 스파이 패밀리</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 진격의 거인</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 원피스</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 나루토</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 단다단</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 봇치 더 록</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 하이큐</button><button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition">+ 나 혼자만 레벨업</button></div>
+            </div>
+          </div>
+
+          <!-- 내가 본 애니 리스트 일괄 붙여넣기 -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold flex items-center gap-2 text-slate-900">
+                <span>📋</span>
+                <span>내가 본 애니 리스트 한 번에 넣기</span>
+              </h2>
+              <button id="fill-sample-list-btn" class="text-xs font-bold text-indigo-600 hover:text-indigo-500 underline underline-offset-4">
+                샘플 리스트 채우기
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">
+              메모장이나 노트에 적어둔 시청 목록을 줄바꿈 또는 쉼표(,)로 구분해 붙여넣으면 순차적으로 캐릭터를 불러옵니다.
+            </p>
+            <textarea id="bulk-anime-textarea" rows="5" placeholder="기생수
+귀멸의 칼날
+주술회전
+체인소맨
+스파이 패밀리" class="w-full bg-white border border-slate-300 rounded-2xl p-4 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 leading-relaxed"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div id="bulk-progress-text" class="text-xs font-semibold text-slate-500">대기 중</div>
+              <button id="bulk-add-btn" class="px-5 py-2.5 rounded-2xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+                <span>📥</span>
+                <span>리스트 일괄 불러오기</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측 5컬럼: 등록된 내 애니 목록 & 캐릭터 풀 -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-extrabold flex items-center gap-2 text-slate-900">
+                  <span>📚</span>
+                  <span>내 애니 리스트</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  작품 <span id="anime-count-badge" class="text-slate-900 font-bold">0</span>개 · 캐릭터 <span id="char-count-badge" class="text-indigo-600 font-bold">0</span>명
+                </p>
+              </div>
+              <button id="clear-all-anime-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">
+                전체 비우기
+              </button>
+            </div>
+
+            <!-- 등록된 애니메이션 리스트 -->
+            <div id="anime-list-container" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 text-slate-500 text-sm">
+            아직 추가된 애니메이션이 없습니다.<br>
+            왼쪽에서 제목을 검색하거나 리스트를 붙여넣어 보세요!
+          </div>
+        </div>
+
+            <!-- 캐릭터 풀 미리보기 스트립 -->
+            <div class="pt-3 border-t border-slate-200/80 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-600">불러온 캐릭터 미리보기</span>
+                <button id="shuffle-preview-btn" class="text-xs font-bold text-indigo-600 hover:text-indigo-500">
+                  다른 얼굴 보기 ↻
+                </button>
+              </div>
+              <div id="character-preview-grid" class="grid grid-cols-5 gap-2"><div class="aspect-[3/4] rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-xs font-bold">?</div><div class="aspect-[3/4] rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-xs font-bold">?</div><div class="aspect-[3/4] rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-xs font-bold">?</div><div class="aspect-[3/4] rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-xs font-bold">?</div><div class="aspect-[3/4] rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-xs font-bold">?</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 화면 2: 퀴즈 플레이 화면 ==================== -->
+    <section id="quiz-view" class="hidden max-w-3xl mx-auto space-y-5">
+      <!-- 상단 진행 상태 바 -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="quit-quiz-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+            ← 목록으로
+          </button>
+          <div>
+            <div class="text-xs text-slate-500 font-semibold">진행도</div>
+            <div class="text-sm sm:text-base font-black text-slate-900">
+              <span id="quiz-current-num" class="text-indigo-600">1</span> / <span id="quiz-total-num">20</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div id="quiz-timer-box" class="hidden text-center">
+            <div class="text-[11px] text-slate-500 font-semibold">남은 시간</div>
+            <div id="quiz-timer-val" class="text-base font-black text-amber-600">15s</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[11px] text-slate-500 font-semibold">연속 정답</div>
+            <div id="quiz-streak-val" class="text-base font-black text-orange-500">🔥 0</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-500 font-semibold">점수</div>
+            <div id="quiz-score-val" class="text-base sm:text-lg font-black text-emerald-600">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 진행률 게이지 -->
+      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-500 transition-all duration-300 w-0"></div>
+      </div>
+
+      <!-- 메인 퀴즈 카드 -->
+      <div id="quiz-card" class="glass-panel quiz-card-shadow rounded-3xl p-5 sm:p-8 space-y-6 relative overflow-hidden">
+        <!-- 작품명 힌트 배지 & 이미지 교체 버튼 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quiz-anime-badge" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              작품명 로딩중...
+            </span>
+            <span id="quiz-hint-badge" class="hidden px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="swap-anime-image-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition flex items-center gap-1" title="다른 애니메이션 버전 이미지로 교체">
+              <span>🔄</span>
+              <span>이미지 교체</span>
+            </button>
+            <button id="hint-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition flex items-center gap-1">
+              <span>💡</span>
+              <span>힌트</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 캐릭터 이미지 프레임 -->
+        <div class="relative mx-auto w-60 h-72 sm:w-72 sm:h-80 rounded-3xl overflow-hidden bg-slate-100 border-2 border-slate-200 shadow-md flex items-center justify-center">
+          <img id="quiz-char-image" src="" alt="캐릭터 이미지" referrerpolicy="no-referrer" class="w-full h-full object-cover object-top select-none transition-transform duration-300">
+          <div id="image-loading-spinner" class="hidden absolute inset-0 bg-white/80 backdrop-blur-xs flex flex-col items-center justify-center gap-2">
+            <div class="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+            <span id="image-loading-label" class="text-xs text-slate-600 font-semibold">애니 컷 불러오는 중...</span>
+          </div>
+
+          <!-- 정답/오답 피드백 오버레이 -->
+          <div id="answer-feedback-overlay" class="hidden absolute inset-0 bg-white/95 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center space-y-3 animate-pop-in">
+            <div id="feedback-icon" class="text-5xl">🎉</div>
+            <div id="feedback-status-text" class="text-xl font-black text-emerald-600">정답입니다!</div>
+            <div class="space-y-1">
+              <p id="overlay-char-ko" class="text-2xl font-black text-slate-900"></p>
+              <p id="overlay-char-name" class="text-xs text-slate-500 font-medium"></p>
+              <p id="overlay-anime-title" class="text-xs text-indigo-600 font-bold"></p>
+            </div>
+            <div id="manual-accept-wrap" class="hidden pt-1">
+              <button id="manual-accept-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 transition">
+                ✓ 내 답도 정답으로 인정 &amp; 사전에 저장
+              </button>
+            </div>
+            <button id="overlay-next-btn" class="mt-2 px-6 py-2.5 rounded-2xl font-black text-sm bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition">
+              다음 문제 (Enter) →
+            </button>
+          </div>
+        </div>
+
+        <!-- 정답 입력 폼 -->
+        <form id="answer-form" class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="answer-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="캐릭터 이름 또는 별명을 입력하세요 (예: 이즈미 신이치, 미기, 고죠, 탄지로...)" class="flex-1 bg-white border-2 border-slate-300 focus:border-indigo-500 rounded-2xl px-4 py-3.5 text-base sm:text-lg font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 transition">
+            <button id="submit-answer-btn" type="submit" class="px-6 py-3.5 rounded-2xl font-black text-base bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition shrink-0">
+              정답 제출
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 font-medium pt-1">
+            <span>Enter로 제출 · 정답 후 Enter로 다음 문제 · 성/이름 순서·별명·이름 단독 인정</span>
+            <button id="skip-question-btn" type="button" class="text-slate-500 hover:text-slate-800 underline underline-offset-4 font-semibold">
+              모르겠어요 (패스)
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 화면 3: 퀴즈 결과 화면 ==================== -->
+    <section id="result-view" class="hidden max-w-4xl mx-auto space-y-6">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-6">
+        <div class="space-y-2">
+          <div id="result-trophy" class="text-6xl">🏆</div>
+          <h2 class="text-2xl sm:text-4xl font-black text-slate-900">퀴즈 완료!</h2>
+          <p id="result-comment" class="text-sm sm:text-base text-slate-600 font-medium"></p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs text-slate-500 font-semibold">최종 점수</div>
+            <div id="result-score" class="text-2xl font-black text-indigo-600 mt-1">0</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs text-slate-500 font-semibold">정답률</div>
+            <div id="result-accuracy" class="text-2xl font-black text-emerald-600 mt-1">0%</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs text-slate-500 font-semibold">맞힌 개수</div>
+            <div id="result-correct-count" class="text-2xl font-black text-slate-900 mt-1">0/0</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs text-slate-500 font-semibold">최대 연속 정답</div>
+            <div id="result-max-streak" class="text-2xl font-black text-orange-500 mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="retry-wrong-btn" class="px-5 py-3 rounded-2xl font-bold text-sm bg-amber-500 hover:bg-amber-400 text-white shadow-md shadow-amber-500/20 transition">
+            🔁 오답 캐릭터만 다시 풀기
+          </button>
+          <button id="play-again-btn" class="px-6 py-3 rounded-2xl font-black text-sm bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition">
+            🎮 같은 목록으로 다시 시작
+          </button>
+          <button id="back-to-setup-btn" class="px-5 py-3 rounded-2xl font-bold text-sm bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+            📚 애니 목록 수정하기
+          </button>
+        </div>
+      </div>
+
+      <!-- 문제별 복습 리스트 -->
+      <div class="glass-panel rounded-3xl p-6 space-y-4">
+        <h3 class="text-lg font-extrabold flex items-center gap-2 text-slate-900">
+          <span>📝</span>
+          <span>문제별 복습</span>
+        </h3>
+        <div id="result-review-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 모달 1: 내 정답 사전(별칭 관리) ==================== -->
+  <div id="alias-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl animate-pop-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black flex items-center gap-2 text-slate-900">
+          <span>🏷️</span>
+          <span>내 정답 사전 (별칭/표기 관리)</span>
+        </h3>
+        <button id="close-alias-modal-btn" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        퀴즈 중 "✓ 내 답도 정답으로 인정"을 누르거나 직접 추가한 별칭은 브라우저에 저장되어 다음부터 자동으로 정답 처리됩니다.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="alias-char-key-input" type="text" placeholder="기준 캐릭터 이름 (예: 카마도 탄지로)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500">
+        <input id="alias-value-input" type="text" placeholder="인정할 별칭/표기 (예: 탄지롱)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500">
+        <button id="add-alias-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shrink-0">추가</button>
+      </div>
+
+      <div id="alias-list-container" class="max-h-60 overflow-y-auto space-y-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 2: 직접 캐릭터 추가 ==================== -->
+  <div id="custom-char-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl animate-pop-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black flex items-center gap-2 text-slate-900">
+          <span>🖼️</span>
+          <span>직접 캐릭터 사진 추가</span>
+        </h3>
+        <button id="close-custom-char-btn" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        원하는 캐릭터의 이미지 URL을 넣거나 기기에서 이미지를 선택해 내 퀴즈 풀에 직접 추가할 수 있습니다.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">캐릭터 이름 (필수)</label>
+          <input id="custom-char-name" type="text" placeholder="예: 미기, 키라 야마토, 렘" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">애니메이션 제목</label>
+          <input id="custom-char-anime" type="text" placeholder="예: 기생수, 기동전사 건담 SEED" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">이미지 URL 또는 파일 업로드</label>
+          <input id="custom-char-url" type="url" placeholder="https://..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 mb-2">
+          <input id="custom-char-file" type="file" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancel-custom-char-btn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">취소</button>
+        <button id="save-custom-char-btn" class="px-5 py-2.5 rounded-xl text-xs font-black bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20">캐릭터 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. 한국어 <-> 영문/원제 애니메이션 매핑 사전 (기생수 및 인기작 포함)
+     * =========================================================================
+     */
+    const ANIME_KO_TO_SEARCH = {
+      "기생수": "Kiseijuu: Sei no Kakuritsu",
+      "기생수 세이의 확률": "Kiseijuu: Sei no Kakuritsu",
+      "기생수 애니메이션": "Kiseijuu: Sei no Kakuritsu",
+      "귀멸의 칼날": "Demon Slayer: Kimetsu no Yaiba",
+      "귀칼": "Demon Slayer: Kimetsu no Yaiba",
+      "주술회전": "Jujutsu Kaisen",
+      "최애의 아이": "Oshi no Ko",
+      "장송의 프리렌": "Frieren: Beyond Journey's End",
+      "프리렌": "Frieren: Beyond Journey's End",
+      "체인소맨": "Chainsaw Man",
+      "스파이 패밀리": "SPY x FAMILY",
+      "스파패": "SPY x FAMILY",
+      "진격의 거인": "Attack on Titan",
+      "진격거": "Attack on Titan",
+      "원피스": "One Piece",
+      "나루토": "Naruto",
+      "나루토 질풍전": "Naruto: Shippuden",
+      "블리치": "Bleach",
+      "헌터x헌터": "Hunter x Hunter",
+      "헌터 헌터": "Hunter x Hunter",
+      "나의 히어로 아카데미아": "My Hero Academia",
+      "나히아": "My Hero Academia",
+      "히로아카": "My Hero Academia",
+      "강철의 연금술사": "Fullmetal Alchemist: Brotherhood",
+      "강연금": "Fullmetal Alchemist: Brotherhood",
+      "데스노트": "Death Note",
+      "코드기어스": "Code Geass: Lelouch of the Rebellion",
+      "소드 아트 온라인": "Sword Art Online",
+      "사오": "Sword Art Online",
+      "리제로": "Re:ZERO -Starting Life in Another World-",
+      "이 멋진 세계에 축복을": "KonoSuba: God's Blessing on This Wonderful World!",
+      "코노스바": "KonoSuba: God's Blessing on This Wonderful World!",
+      "전생했더니 슬라임이었던 건에 대하여": "That Time I Got Reincarnated as a Slime",
+      "전생슬": "That Time I Got Reincarnated as a Slime",
+      "무직전생": "Mushoku Tensei: Jobless Reincarnation",
+      "던전밥": "Delicious in Dungeon",
+      "봇치 더 록": "Bocchi the Rock!",
+      "봇치더록": "Bocchi the Rock!",
+      "단다단": "DAN DA DAN",
+      "블루 록": "BLUELOCK",
+      "블루록": "BLUELOCK",
+      "하이큐": "Haikyu!!",
+      "슬램덩크": "Slam Dunk",
+      "더 퍼스트 슬램덩크": "THE FIRST SLAM DUNK",
+      "쿠로코의 농구": "Kuroko's Basketball",
+      "나 혼자만 레벨업": "Solo Leveling",
+      "나혼렙": "Solo Leveling",
+      "도쿄 리벤저스": "Tokyo Revengers",
+      "도리벤": "Tokyo Revengers",
+      "카구야 님은 고백받고 싶어": "Kaguya-sama: Love is War",
+      "카구야님은 고백받고 싶어": "Kaguya-sama: Love is War",
+      "호리미야": "Horimiya",
+      "그 비스크 돌은 사랑을 한다": "My Dress-Up Darling",
+      "착한 비스크 돌": "My Dress-Up Darling",
+      "빙과": "Hyouka",
+      "클라나드": "CLANNAD",
+      "슈타인즈 게이트": "Steins;Gate",
+      "슈타게": "Steins;Gate",
+      "모브사이코 100": "Mob Psycho 100",
+      "모브 사이코 100": "Mob Psycho 100",
+      "원펀맨": "One Punch Man",
+      "사이코패스": "PSYCHO-PASS",
+      "바케모노가타리": "Bakemonogatari",
+      "모노가타리": "Bakemonogatari",
+      "86": "86 EIGHTY-SIX",
+      "에이티식스": "86 EIGHTY-SIX",
+      "사이버펑크 엣지러너": "Cyberpunk: Edgerunners",
+      "바이올렛 에버가든": "Violet Evergarden",
+      "너의 이름은": "Your Name.",
+      "날씨의 아이": "Weathering With You",
+      "스즈메의 문단속": "Suzume",
+      "센과 치히로의 행방불명": "Spirited Away",
+      "하울의 움직이는 성": "Howl's Moving Castle",
+      "모노노케 히메": "Princess Mononoke",
+      "원령공주": "Princess Mononoke",
+      "포켓몬스터": "Pokemon",
+      "명탐정 코난": "Case Closed",
+      "짱구는 못말려": "Crayon Shin-chan",
+      "도라에몽": "Doraemon",
+      "은혼": "Gintama",
+      "마기": "Magi: The Labyrinth of Magic",
+      "노게임 노라이프": "No Game, No Life",
+      "노겜노라": "No Game, No Life",
+      "오버로드": "Overlord",
+      "일곱 개의 대죄": "The Seven Deadly Sins",
+      "청의 엑소시스트": "Blue Exorcist",
+      "소울 이터": "Soul Eater",
+      "페어리테일": "Fairy Tail",
+      "페어리 테일": "Fairy Tail",
+      "드래곤볼": "Dragon Ball",
+      "드래곤볼 Z": "Dragon Ball Z",
+      "유유백서": "Yu Yu Hakusho",
+      "나츠메 우인장": "Natsume's Book of Friends",
+      "충사": "Mushishi",
+      "카우보이 비밥": "Cowboy Bebop",
+      "사무라이 참프루": "Samurai Champloo",
+      "신세기 에반게리온": "Neon Genesis Evangelion",
+      "에반게리온": "Neon Genesis Evangelion",
+      "천원돌파 그렌라간": "Gurren Lagann",
+      "킬라킬": "Kill la Kill",
+      "종말의 세라프": "Seraph of the End",
+      "약속의 네버랜드": "The Promised Neverland",
+      "마슐": "MASHLE: MAGIC AND MUSCLES",
+      "장난을 잘 치는 타카기 양": "Teasing Master Takagi-san",
+      "타카기 양": "Teasing Master Takagi-san",
+      "주문은 토끼입니까": "Is the Order a Rabbit?",
+      "케이온": "K-ON!",
+      "러브 라이브": "Love Live! School idol project",
+      "아이돌 마스터": "THE IDOLM@STER",
+      "가정교사 히트맨 리본": "Reborn!",
+      "검은 사제들": "D.Gray-man",
+      "디그레이맨": "D.Gray-man",
+      "죠죠의 기묘한 모험": "JoJo's Bizarre Adventure",
+      "죠죠": "JoJo's Bizarre Adventure",
+      "빈란드 사가": "Vinland Saga",
+      "플라네테스": "Planetes",
+      "아카메가 벤다": "Akame ga Kill!",
+      "도쿄 구울": "Tokyo Ghoul",
+      "도쿄구울": "Tokyo Ghoul",
+      "기생수 더 그레이": "Parasyte: The Grey",
+      "소드마스터": "Frieren: Beyond Journey's End",
+      "나의 행복한 결혼": "My Happy Marriage",
+      "메이드 인 어비스": "Made in Abyss",
+      "소녀종말여행": "Girls' Last Tour",
+      "유루캠": "Laid-Back Camp",
+      "치이카와": "Chiikawa"
+    };
+
+    const POPULAR_ANIME_PRESETS = [
+      "기생수",
+      "귀멸의 칼날",
+      "주술회전",
+      "최애의 아이",
+      "장송의 프리렌",
+      "체인소맨",
+      "스파이 패밀리",
+      "진격의 거인",
+      "원피스",
+      "나루토",
+      "단다단",
+      "봇치 더 록",
+      "하이큐",
+      "나 혼자만 레벨업"
+    ];
+
+    /**
+     * =========================================================================
+     * 2. 한국어 캐릭터 이름 사전 & 이명/별명 사전
+     * =========================================================================
+     */
+    const CHARACTER_KO_MAP = {
+      // 기생수
+      "shinichi izumi": "이즈미 신이치",
+      "izumi shinichi": "이즈미 신이치",
+      "migi": "미기",
+      "satomi murano": "무라노 사토미",
+      "murano satomi": "무라노 사토미",
+      "ryoko tamiya": "타미야 료코",
+      "reiko tamura": "타무라 레이코",
+      "kana kimishima": "키미시마 카나",
+      "kimishima kana": "키미시마 카나",
+      "hideo shimada": "시마다 히데오",
+      "takeshi hirokawa": "히로카와 타케시",
+      "mitsuo": "미츠오",
+      "kazuyuki izumi": "이즈미 카즈유키",
+      "nobuko izumi": "이즈미 노부코",
+      "goto": "고토",
+      "uda mamoru": "우다 마모루",
+      "mamoru uda": "우다 마모루",
+      "joe": "조",
+      "mr. a": "미스터 에이",
+
+      // 귀멸의 칼날
+      "tanjiro kamado": "카마도 탄지로",
+      "kamado tanjiro": "카마도 탄지로",
+      "nezuko kamado": "카마도 네즈코",
+      "kamado nezuko": "카마도 네즈코",
+      "zenitsu agatsuma": "아가츠마 젠이츠",
+      "inosuke hashibira": "하시비라 이노스케",
+      "giyu tomioka": "토미오카 기유",
+      "shinobu kocho": "코쵸 시노부",
+      "kyojuro rengoku": "렌고쿠 쿄주로",
+      "tengen uzui": "우즈이 텐겐",
+      "muichiro tokito": "토키토 무이치로",
+      "mitsuri kanroji": "칸로지 미츠리",
+      "obanai iguro": "이구로 오바나이",
+      "gyomei himejima": "히메지마 교메이",
+      "sanemi shinazugawa": "시나즈가와 사네미",
+      "genya shinazugawa": "시나즈가와 겐야",
+      "kanao tsuyuri": "츠유리 카나오",
+      "muzan kibutsuji": "키부츠지 무잔",
+      "akaza": "아카자",
+      "doma": "도마",
+      "kokushibo": "코쿠시보",
+      "yoriichi tsugikuni": "츠기쿠니 요리이치",
+
+      // 주술회전
+      "yuji itadori": "이타도리 유지",
+      "itadori yuji": "이타도리 유지",
+      "megumi fushiguro": "후시구로 메구미",
+      "nobara kugisaki": "쿠기사키 노바라",
+      "satoru gojo": "고죠 사토루",
+      "gojo satoru": "고죠 사토루",
+      "ryomen sukuna": "료멘 스쿠나",
+      "sukuna": "스쿠나",
+      "kento nanami": "나나미 켄토",
+      "suguru geto": "게토 스구루",
+      "yuta okkotsu": "옷코츠 유타",
+      "maki zenin": "젠인 마키",
+      "toge inumaki": "이누마키 토게",
+      "panda": "판다",
+      "aoi todo": "토도 아오이",
+      "mahito": "마히토",
+      "jogo": "죠고",
+      "toji fushiguro": "후시구로 토우지",
+      "kinji hakari": "하카리 킨지",
+      "hiromi higuruma": "히구루마 히로미",
+
+      // 최애의 아이
+      "ai hoshino": "호시노 아이",
+      "hoshino ai": "호시노 아이",
+      "aqua hoshino": "호시노 아쿠아",
+      "aquamarine hoshino": "호시노 아쿠아마린",
+      "ruby hoshino": "호시노 루비",
+      "hoshino ruby": "호시노 루비",
+      "kana arima": "아리마 카나",
+      "arima kana": "아리마 카나",
+      "akane kurokawa": "쿠로카와 아카네",
+      "mem-cho": "MEM쵸",
+      "memcho": "MEM쵸",
+
+      // 장송의 프리렌
+      "frieren": "프리렌",
+      "fern": "페른",
+      "stark": "슈타르크",
+      "himmel": "힘멜",
+      "heiter": "하이터",
+      "eisen": "아이젠",
+      "serie": "제리에",
+      "flamme": "플람메",
+      "ubel": "위벨",
+      "denken": "덴켄",
+      "land": "란트",
+      "wirbel": "비어벨",
+
+      // 체인소맨
+      "denji": "덴지",
+      "pochita": "포치타",
+      "makima": "마키마",
+      "power": "파워",
+      "aki hayakawa": "하야카와 아키",
+      "hayakawa aki": "하야카와 아키",
+      "himeno": "히메노",
+      "kishibe": "키시베",
+      "reze": "레제",
+      "angel devil": "천사의 악마",
+
+      // 스파이 패밀리
+      "loid forger": "로이드 포저",
+      "forger loid": "로이드 포저",
+      "yor forger": "요르 포저",
+      "forger yor": "요르 포저",
+      "anya forger": "아냐 포저",
+      "forger anya": "아냐 포저",
+      "bond forger": "본드 포저",
+      "yuri briar": "유리 브라이어",
+      "damian desmond": "데미안 데스몬드",
+      "becky blackbell": "베키 블랙벨",
+      "fiona frost": "피오나 프로스트",
+
+      // 진격의 거인
+      "eren yeager": "엘런 예거",
+      "eren jaeger": "엘런 예거",
+      "mikasa ackerman": "미카사 아커만",
+      "armin arlert": "아르민 알레르토",
+      "levi ackerman": "리바이 아커만",
+      "erwin smith": "엘빈 스미스",
+      "hange zoe": "한지 조에",
+      "jean kirstein": "장 키르슈타인",
+      "reiner braun": "라이너 브라운",
+      "historia reiss": "히스토리아 레이스",
+      "sasha braus": "사샤 브라우스",
+      "connie springer": "코니 스프링거",
+      "zeke yeager": "지크 예거",
+      "pieck finger": "피크 핑거",
+      "falco grice": "팔코 그라이스",
+      "gabi braun": "가비 브라운",
+
+      // 원피스
+      "monkey d. luffy": "몽키 D. 루피",
+      "luffy": "루피",
+      "roronoa zoro": "롤로노아 조로",
+      "zoro": "조로",
+      "nami": "나미",
+      "usopp": "우솝",
+      "vinsmoke sanji": "상디",
+      "sanji": "상디",
+      "tony tony chopper": "토니토니 쵸파",
+      "chopper": "쵸파",
+      "nico robin": "니코 로빈",
+      "robin": "로빈",
+      "franky": "프랑키",
+      "brook": "브룩",
+      "jinbe": "징베",
+      "portgas d. ace": "포트거스 D. 에이스",
+      "ace": "에이스",
+      "shanks": "샹크스",
+      "trafalgar law": "트라팔가 로우",
+      "boa hancock": "보아 행콕",
+      "yamato": "야마토",
+      "sabo": "사보",
+
+      // 나루토
+      "naruto uzumaki": "우즈마키 나루토",
+      "uzumaki naruto": "우즈마키 나루토",
+      "sasuke uchiha": "우치하 사스케",
+      "uchiha sasuke": "우치하 사스케",
+      "sakura haruno": "하루노 사쿠라",
+      "kakashi hatake": "하타케 카카시",
+      "hatake kakashi": "하타케 카카시",
+      "hinata hyuga": "휴우가 히나타",
+      "shikamaru nara": "나라 시카마루",
+      "gaara": "가아라",
+      "rock lee": "록 리",
+      "itachi uchiha": "우치하 이타치",
+      "minato namikaze": "나미카제 미나토",
+      "jiraiya": "지라이야",
+      "tsunade": "츠나데",
+      "obito uchiha": "우치하 오비토",
+      "madara uchiha": "우치하 마다라",
+      "pain": "페트",
+
+      // 단다단 / 봇치 더 록 / 하이큐 / 나혼렙
+      "momo ayase": "아야세 모모",
+      "okarun": "오카룬",
+      "ken takakura": "타카쿠라 켄",
+      "turbo granny": "터보 할멈",
+      "aira shiratori": "시라토리 아이라",
+      "jinshi": "진시",
+      "hitori goto": "고토 히토리",
+      "bocchi": "봇치",
+      "nijika ijichi": "이지치 니지카",
+      "ryo yamada": "야마다 료",
+      "ikuyo kita": "키타 이쿠요",
+      "shoyo hinata": "히나타 쇼요",
+      "tobio kageyama": "카게야마 토비오",
+      "kei tsukishima": "츠키시마 케이",
+      "toru oikawa": "오이카와 토오루",
+      "kenma kozume": "코즈메 켄마",
+      "tetsuro kuroo": "쿠로오 테츠로",
+      "kotaro bokuto": "보쿠토 코타로",
+      "sung jin-woo": "성진우",
+      "jin-woo sung": "성진우",
+      "cha hae-in": "차해인"
+    };
+
+    /**
+     * 캐릭터 이명/별명/호칭 사전
+     * 키(key)는 정규화된 영문/한국어 캐릭터 이름 또는 토큰이며, 값(value)은 인정할 별명/이명 목록
+     */
+    const CHARACTER_ALIASES_AND_TITLES = {
+      "미기": ["오른쪽팔", "오른손", "오른쪽 팔", "오른 손", "오른팔", "기생생물", "migi"],
+      "이즈미 신이치": ["신이치", "이즈미", "신", "안경남", "shinichi", "izumi"],
+      "무라노 사토미": ["사토미", "무라노", "satomi", "murano"],
+      "타미야 료코": ["료코", "타무라 레이코", "레이코", "타무라", "ryoko", "reiko", "tamura"],
+      "키미시마 카나": ["카나", "키미시마", "kana", "kimishima"],
+      "고죠 사토루": ["고죠", "사토루", "최강의 주술사", "최강주술사", "육안", "백발의 괴물", "고죠센세", "gojo", "satoru"],
+      "이타도리 유지": ["이타도리", "유지", "스쿠나 그릇", "itadori", "yuji"],
+      "후시구로 메구미": ["후시구로", "메구미", "fushiguro", "megumi"],
+      "쿠기사키 노바라": ["쿠기사키", "노바라", "kugisaki", "nobara"],
+      "료멘 스쿠나": ["스쿠나", "양면숙나", "주술의 왕", "저주의 왕", "sukuna"],
+      "나나미 켄토": ["나나미", "켄토", "나나밍", "nanami", "kento"],
+      "게토 스구루": ["게토", "스구루", "geto", "suguru"],
+      "옷코츠 유타": ["옷코츠", "유타", "특급", "okkotsu", "yuta"],
+      "카마도 탄지로": ["탄지로", "카마도", "장남", "귀걸이", "tanjiro", "kamado"],
+      "카마도 네즈코": ["네즈코", "대나무", "nezuko"],
+      "아가츠마 젠이츠": ["젠이츠", "아가츠마", "번개", "zenitsu", "agatsuma"],
+      "하시비라 이노스케": ["이노스케", "하시비라", "멧돼지", "산의 왕", "inosuke", "hashibira"],
+      "토미오카 기유": ["기유", "토미오카", "수주", "giyu", "tomioka"],
+      "코쵸 시노부": ["시노부", "코쵸", "충주", "shinobu", "kocho"],
+      "렌고쿠 쿄주로": ["렌고쿠", "쿄주로", "염주", "rengoku", "kyojuro"],
+      "우즈이 텐겐": ["텐겐", "우즈이", "음주", "화려하게", "tengen", "uzui"],
+      "호시노 아이": ["아이", "호시노", "B코마치", "비코마치", "거짓말은 사랑", "hoshino ai"],
+      "호시노 아쿠아": ["아쿠아", "아쿠아마린", "aqua"],
+      "호시노 루비": ["루비", "ruby"],
+      "아리마 카나": ["카나", "아리마", "천재 아역", "중조", "kana", "arima"],
+      "쿠로카와 아카네": ["아카네", "쿠로카와", "akane", "kurokawa"],
+      "프리렌": ["천년마법사", "장송의 프리렌", "frieren"],
+      "페른": ["fern"],
+      "슈타르크": ["stark"],
+      "힘멜": ["용사 힘멜", "용사", "himmel"],
+      "덴지": ["체인소맨", "전기톱 악마", "전기톱맨", "denji"],
+      "포치타": ["전기톱 개", "꼬마 포치타", "pochita"],
+      "마키마": ["지배의 악마", "지배악마", "makima"],
+      "파워": ["피의 마인", "피의 악마", "power"],
+      "하야카와 아키": ["아키", "하야카와", "여우 악마", "aki", "hayakawa"],
+      "로이드 포저": ["로이드", "포저", "황혼", "트와일라잇", "loid", "forger"],
+      "요르 포저": ["요르", "가시공주", "가시 공주", "yor"],
+      "아냐 포저": ["아냐", "땅콩", "초능력자", "아냐는 초능력자", "anya"],
+      "엘런 예거": ["엘런", "예거", "진격의 거인", "시조의 거인", "eren", "yeager", "jaeger"],
+      "미카사 아커만": ["미카사", "아커만", "mikasa", "ackerman"],
+      "아르민 알레르토": ["아르민", "알레르토", "초대형 거인", "armin", "arlert"],
+      "리바이 아커만": ["리바이", "병장", "인류 최강의 병사", "levi"],
+      "엘빈 스미스": ["엘빈", "단장", "erwin", "smith"],
+      "한지 조에": ["한지", "분대장", "hange", "zoe"],
+      "몽키 D. 루피": ["루피", "몽키디루피", "밀짚모자", "고무고무", "해적왕", "니카", "luffy"],
+      "롤로노아 조로": ["조로", "롤로노아", "삼도류", "해적사냥꾼", "zoro"],
+      "나미": ["고양이 도둑", "항해사", "nami"],
+      "우솝": ["저격왕", "소게킹", "usopp"],
+      "상디": ["검은 다리", "흑족", "요리사", "sanji"],
+      "토니토니 쵸파": ["쵸파", "초파", "솜사탕", "비상식량", "chopper"],
+      "니코 로빈": ["로빈", "악마의 아이", "robin"],
+      "우즈마키 나루토": ["나루토", "우즈마키", "구미", "7대 호카게", "칠대 호카게", "naruto", "uzumaki"],
+      "우치하 사스케": ["사스케", "우치하", "사륜안", "sasuke", "uchiha"],
+      "하루노 사쿠라": ["사쿠라", "하루노", "sakura", "haruno"],
+      "하타케 카카시": ["카카시", "하타케", "카피 닌자", "6대 호카게", "육대 호카게", "kakashi", "hatake"],
+      "고토 히토리": ["봇치", "히토리", "기타히어로", "기타히어로", "분홍머리", "bocchi", "hitori"],
+      "아야세 모모": ["모모", "아야세", "momo", "ayase"],
+      "오카룬": ["타카쿠라 켄", "켄", "okarun", "takakura", "ken"],
+      "성진우": ["진우", "그림자 군주", "최강의 헌터", "sung jinwoo", "jinwoo"]
+    };
+
+    /**
+     * =========================================================================
+     * 3. 일본어/로마자 <-> 한국어 발음 변환 및 정규화 엔진
+     * =========================================================================
+     */
+    function normalizeText(str) {
+      if (!str) return "";
+      return String(str)
+        .toLowerCase()
+        .normalize("NFKC")
+        .replace(/['’".,\-·()[\]{}!?~:/\\]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function compactText(str) {
+      return normalizeText(str).replace(/\s+/g, "");
+    }
+
+    /**
+     * 로마자 / 일본어 음가를 폭넓게 한국어 발음으로 변환
+     */
+    function romajiToKoreanCandidates(rawStr) {
+      const base = normalizeText(rawStr);
+      if (!base) return [];
+
+      const candidates = new Set();
+
+      const applyPhoneticRules = (input, mode = "standard") => {
+        let s = input
+          .replace(/shi/g, "시")
+          .replace(/chi/g, "치")
+          .replace(/tsu/g, "츠")
+          .replace(/fu/g, mode === "soft" ? "후" : "후")
+          .replace(/ji/g, "지")
+          .replace(/zu/g, "즈")
+          .replace(/sha/g, "샤")
+          .replace(/shu/g, "슈")
+          .replace(/sho/g, "쇼")
+          .replace(/cha/g, "차")
+          .replace(/chu/g, "추")
+          .replace(/cho/g, "초")
+          .replace(/ja/g, "자")
+          .replace(/ju/g, "주")
+          .replace(/jo/g, "조")
+          .replace(/kya/g, "캬")
+          .replace(/kyu/g, "큐")
+          .replace(/kyo/g, "쿄")
+          .replace(/nya/g, "냐")
+          .replace(/nyu/g, "뉴")
+          .replace(/nyo/g, "뇨")
+          .replace(/hya/g, "햐")
+          .replace(/hyu/g, "휴")
+          .replace(/hyo/g, "효")
+          .replace(/mya/g, "먀")
+          .replace(/myu/g, "뮤")
+          .replace(/myo/g, "묘")
+          .replace(/rya/g, "랴")
+          .replace(/ryu/g, "류")
+          .replace(/ryo/g, "료")
+          .replace(/gya/g, "갸")
+          .replace(/gyu/g, "규")
+          .replace(/gyo/g, "교")
+          .replace(/bya/g, "뱌")
+          .replace(/byu/g, "뷰")
+          .replace(/byo/g, "뵤")
+          .replace(/pya/g, "퍄")
+          .replace(/pyu/g, "퓨")
+          .replace(/pyo/g, "표")
+          .replace(/ou|oo|oh/g, "오")
+          .replace(/ei/g, "에이")
+          .replace(/ai/g, "아이")
+          .replace(/ui/g, "우이")
+          .replace(/ka/g, "카")
+          .replace(/ki/g, "키")
+          .replace(/ku/g, "쿠")
+          .replace(/ke/g, "케")
+          .replace(/ko/g, "코")
+          .replace(/ga/g, mode === "soft" ? "가" : "가")
+          .replace(/gi/g, "기")
+          .replace(/gu/g, "구")
+          .replace(/ge/g, "게")
+          .replace(/go/g, "고")
+          .replace(/sa/g, "사")
+          .replace(/su/g, "스")
+          .replace(/se/g, "세")
+          .replace(/so/g, "소")
+          .replace(/za/g, "자")
+          .replace(/ze/g, "제")
+          .replace(/zo/g, "조")
+          .replace(/ta/g, "타")
+          .replace(/te/g, "테")
+          .replace(/to/g, "토")
+          .replace(/da/g, "다")
+          .replace(/de/g, "데")
+          .replace(/do/g, "도")
+          .replace(/na/g, "나")
+          .replace(/ni/g, "니")
+          .replace(/nu/g, "누")
+          .replace(/ne/g, "네")
+          .replace(/no/g, "노")
+          .replace(/ha/g, "하")
+          .replace(/hi/g, "히")
+          .replace(/he/g, "헤")
+          .replace(/ho/g, "호")
+          .replace(/ba/g, "바")
+          .replace(/bi/g, "비")
+          .replace(/bu/g, "부")
+          .replace(/be/g, "베")
+          .replace(/bo/g, "보")
+          .replace(/pa/g, "파")
+          .replace(/pi/g, "피")
+          .replace(/pu/g, "푸")
+          .replace(/pe/g, "페")
+          .replace(/po/g, "포")
+          .replace(/ma/g, "마")
+          .replace(/mi/g, "미")
+          .replace(/mu/g, "무")
+          .replace(/me/g, "메")
+          .replace(/mo/g, "모")
+          .replace(/ya/g, "야")
+          .replace(/yu/g, "유")
+          .replace(/yo/g, "요")
+          .replace(/ra/g, "라")
+          .replace(/ri/g, "리")
+          .replace(/ru/g, "루")
+          .replace(/re/g, "레")
+          .replace(/ro/g, "로")
+          .replace(/wa/g, "와")
+          .replace(/wo/g, "오")
+          .replace(/n'/g, "ㄴ")
+          .replace(/n(?=[bcdfghjklmnpqrstvwxz\s]|$)/g, "ㄴ")
+          .replace(/a/g, "아")
+          .replace(/i/g, "이")
+          .replace(/u/g, "우")
+          .replace(/e/g, "에")
+          .replace(/o/g, "오")
+          .replace(/l/g, "ㄹ")
+          .replace(/r/g, "ㄹ")
+          .replace(/f/g, "ㅍ")
+          .replace(/v/g, "ㅂ")
+          .replace(/z/g, "ㅈ")
+          .replace(/s/g, "ㅅ")
+          .replace(/t/g, "ㅌ")
+          .replace(/d/g, "ㄷ")
+          .replace(/k/g, "ㅋ")
+          .replace(/g/g, "ㄱ")
+          .replace(/b/g, "ㅂ")
+          .replace(/p/g, "ㅍ")
+          .replace(/m/g, "ㅁ")
+          .replace(/h/g, "ㅎ")
+          .replace(/j/g, "ㅈ")
+          .replace(/w/g, "ㅇ")
+          .replace(/y/g, "이");
+
+        // 일본어 촉음/장음/탁음/어두 경음 변형 보정
+        s = s
+          .replace(/([ㄱ-ㅎ가-힣])\1+/g, (m, ch) => {
+            const doubleMap = { "ㄱ": "ㄲ", "ㄷ": "ㄸ", "ㅂ": "ㅃ", "ㅅ": "ㅆ", "ㅈ": "ㅉ" };
+            return doubleMap[ch] ? doubleMap[ch] : ch;
+          })
+          .replace(/즈/g, "즈")
+          .replace(/츠/g, "츠");
+
+        return s.trim();
+      };
+
+      const v1 = applyPhoneticRules(base, "standard");
+      if (v1) {
+        candidates.add(v1);
+        candidates.add(v1.replace(/\s+/g, ""));
+        // 받침 'ㄴ'을 'ㅇ'으로 발음하는 경우 (예: 신이치 -> 싱이치, 켄토 -> 켄토)
+        candidates.add(v1.replace(/ㄴ(?=[가-힣])/g, "ㅇ"));
+        // 일본어 탁음 'ㅈ/ㄷ/ㄱ/ㅂ' 초성 변형
+        candidates.add(v1.replace(/^ㅈ/, "ㅉ").replace(/^ㄷ/, "ㄸ").replace(/^ㄱ/, "ㄲ").replace(/^ㅂ/, "ㅃ"));
+      }
+
+      return Array.from(candidates).filter(Boolean);
+    }
+
+    /**
+     * 캐릭터 객체로부터 한국어 대표 표기명을 결정
+     */
+    function resolveKoreanAnswerDisplay(character) {
+      if (!character) return "";
+      if (character.isCustom && character.koreanName) {
+        return character.koreanName;
+      }
+
+      const normEng = normalizeText(character.name);
+      if (CHARACTER_KO_MAP[normEng]) {
+        return CHARACTER_KO_MAP[normEng];
+      }
+
+      // 괄호 안의 별명/원명 제거 후 재조회
+      const withoutParen = normalizeText(String(character.name || "").replace(/\([^)]*\)/g, " "));
+      if (CHARACTER_KO_MAP[withoutParen]) {
+        return CHARACTER_KO_MAP[withoutParen];
+      }
+
+      // 영문 로마자 음가를 한국어 발음으로 변환
+      const koCands = romajiToKoreanCandidates(withoutParen || normEng);
+      if (koCands.length > 0) {
+        return koCands[0];
+      }
+
+      return character.name;
+    }
+
+    /**
+     * 캐릭터의 모든 인정 가능한 정답 후보군 생성
+     * - 정식 한국어/영문 이름
+     * - 성/이름 순서 바뀐 조합 (전치/후치/띄어쓰기/붙여쓰기)
+     * - 성을 제외한 이름 단독 입력, 이름만 입력
+     * - 캐릭터 별명/이명/호칭
+     * - 사용자가 직접 저장한 커스텀 별칭
+     */
+    function buildAcceptableAnswers(character) {
+      const answers = new Set();
+
+      const addVariants = (raw) => {
+        if (!raw) return;
+        const n = normalizeText(raw);
+        if (!n) return;
+        answers.add(n);
+        answers.add(compactText(n));
+
+        const parts = n.split(" ").filter(Boolean);
+        if (parts.length >= 2) {
+          // 역순 (성 이름 <-> 이름 성)
+          const reversed = [...parts].reverse().join(" ");
+          answers.add(reversed);
+          answers.add(compactText(reversed));
+
+          // 앞 토큰(성으로 취급되는 경우) 제거한 이름 단독
+          const withoutFirst = parts.slice(1).join(" ");
+          answers.add(withoutFirst);
+          answers.add(compactText(withoutFirst));
+
+          // 뒷 토큰(이름으로 취급되는 경우) 단독
+          const lastOnly = parts[parts.length - 1];
+          answers.add(lastOnly);
+          answers.add(compactText(lastOnly));
+
+          // 첫 토큰 단독 (성 또는 단명 별칭으로 쓰이는 경우)
+          const firstOnly = parts[0];
+          answers.add(firstOnly);
+          answers.add(compactText(firstOnly));
+        }
+      };
+
+      const koName = resolveKoreanAnswerDisplay(character);
+      addVariants(koName);
+      addVariants(character.name);
+
+      // 괄호 내부 텍스트도 별칭 후보로 추가
+      const parenMatches = String(character.name || "").match(/\(([^)]+)\)/g);
+      if (parenMatches) {
+        parenMatches.forEach(m => addVariants(m.replace(/[()]/g, " ")));
+      }
+
+      // 영문 이름의 로마자->한글 발음 후보 추가
+      romajiToKoreanCandidates(character.name).forEach(koCand => addVariants(koCand));
+
+      // 이명/별명 사전 매칭 (한국어 이름, 영문 이름, 각 토큰 기준)
+      const lookupKeys = new Set([
+        koName,
+        normalizeText(koName),
+        compactText(koName),
+        normalizeText(character.name),
+        compactText(character.name),
+        ...normalizeText(koName).split(" "),
+        ...normalizeText(character.name).split(" ")
+      ]);
+
+      lookupKeys.forEach(k => {
+        if (!k) return;
+        if (CHARACTER_ALIASES_AND_TITLES[k]) {
+          CHARACTER_ALIASES_AND_TITLES[k].forEach(alias => addVariants(alias));
+        }
+        // 사전의 키 중 하나가 koName이나 character.name에 포함되는 경우
+        Object.entries(CHARACTER_ALIASES_AND_TITLES).forEach(([dictKey, aliases]) => {
+          const dkNorm = normalizeText(dictKey);
+          const dkCompact = compactText(dictKey);
+          if (
+            dkNorm &&
+            (normalizeText(koName).includes(dkNorm) ||
+             compactText(koName).includes(dkCompact) ||
+             normalizeText(character.name).includes(dkNorm))
+          ) {
+            aliases.forEach(alias => addVariants(alias));
+          }
+        });
+      });
+
+      // 사용자 커스텀 별칭 추가
+      const customKeyCandidates = [
+        character.id,
+        koName,
+        character.name,
+        normalizeText(koName),
+        normalizeText(character.name)
+      ].filter(Boolean);
+
+      customKeyCandidates.forEach(key => {
+        const list = state.customAliases[key];
+        if (Array.isArray(list)) {
+          list.forEach(alias => addVariants(alias));
+        }
+      });
+
+      return answers;
+    }
+
+    function checkUserAnswer(character, userInput) {
+      const trimmed = String(userInput || "").trim();
+      if (!trimmed) return false;
+
+      const normInput = normalizeText(trimmed);
+      const compactInput = compactText(trimmed);
+      const acceptable = buildAcceptableAnswers(character);
+
+      if (acceptable.has(normInput) || acceptable.has(compactInput)) {
+        return true;
+      }
+
+      // 사용자가 로마자/일본어 발음으로 입력한 경우도 한글 변환 후 비교
+      const inputKoCands = romajiToKoreanCandidates(trimmed);
+      for (const cand of inputKoCands) {
+        if (acceptable.has(normalizeText(cand)) || acceptable.has(compactText(cand))) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    /**
+     * =========================================================================
+     * 4. 상태 관리 & 로컬스토리지
+     * =========================================================================
+     */
+    const STORAGE_KEY = "ani_machugi_light_state_v1";
+
+    const state = {
+      animeList: [], // { id, query, displayTitle, englishOrRomajiTitle, coverImage, characters: [...], pageLoaded, hasMoreCharacters }
+      customCharacters: [],
+      customAliases: {}, // { [key]: string[] }
+      quiz: {
+        active: false,
+        questions: [],
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        correctCount: 0,
+        timerSeconds: 0,
+        timeLeft: 0,
+        timerInterval: null,
+        hintUsedForCurrent: false,
+        answeredCurrent: false,
+        lastWrongItem: null,
+        history: []
+      }
+    };
+
+    function saveState() {
+      try {
+        const payload = {
+          animeList: state.animeList,
+          customCharacters: state.customCharacters,
+          customAliases: state.customAliases
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn("로컬스토리지 저장 실패:", err);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.animeList)) state.animeList = parsed.animeList;
+        if (Array.isArray(parsed.customCharacters)) state.customCharacters = parsed.customCharacters;
+        if (parsed.customAliases && typeof parsed.customAliases === "object") {
+          state.customAliases = parsed.customAliases;
+        }
+      } catch (err) {
+        console.warn("로컬스토리지 로드 실패:", err);
+      }
+    }
+
+    function getAllCharactersPool() {
+      const pool = [];
+      state.animeList.forEach(anime => {
+        (anime.characters || []).forEach(ch => {
+          pool.push({
+            ...ch,
+            animeId: anime.id,
+            animeShortTitle: anime.displayTitle || anime.query
+          });
+        });
+      });
+      state.customCharacters.forEach(ch => {
+        pool.push({
+          ...ch,
+          animeId: "custom",
+          animeShortTitle: ch.animeTitle || "직접 추가한 캐릭터",
+          isCustom: true
+        });
+      });
+      return pool;
+    }
+
+    /**
+     * =========================================================================
+     * 5. 애니메이션 & 캐릭터 API 검색 (AniList GraphQL + Jikan 폴백)
+     * =========================================================================
+     */
+    function resolveSearchQuery(rawQuery) {
+      const cleaned = String(rawQuery || "").trim();
+      if (!cleaned) return "";
+      if (ANIME_KO_TO_SEARCH[cleaned]) {
+        return ANIME_KO_TO_SEARCH[cleaned];
+      }
+      const lower = cleaned.toLowerCase();
+      for (const [koTitle, searchTitle] of Object.entries(ANIME_KO_TO_SEARCH)) {
+        if (koTitle.toLowerCase() === lower) {
+          return searchTitle;
+        }
+      }
+      return cleaned;
+    }
+
+    async function fetchAnimeFromAniList(searchTerm, page = 1) {
+      const query = `
+        query ($search: String, $page: Int) {
+          Media(search: $search, type: ANIME, sort: POPULARITY_DESC) {
+            id
+            title {
+              romaji
+              english
+              native
+            }
+            coverImage {
+              large
+              medium
+            }
+            characters(page: $page, perPage: 25, sort: [ROLE, FAVOURITES_DESC]) {
+              pageInfo {
+                hasNextPage
+              }
+              edges {
+                role
+                node {
+                  id
+                  name {
+                    full
+                    native
+                  }
+                  image {
+                    large
+                    medium
+                  }
+                }
+              }
+            }
+          }
+        }
+      `;
+
+      const response = await fetch("https://graphql.anilist.co", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          query,
+          variables: { search: searchTerm, page }
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`AniList HTTP ${response.status}`);
+      }
+
+      const json = await response.json();
+      const media = json?.data?.Media;
+      if (!media) {
+        throw new Error("작품을 찾을 수 없습니다.");
+      }
+
+      const edges = media.characters?.edges || [];
+      const characters = edges
+        .map(edge => {
+          const node = edge?.node;
+          const imgUrl = node?.image?.large || node?.image?.medium || "";
+          const fullName = node?.name?.full || node?.name?.native || "";
+          if (!fullName || !imgUrl || imgUrl.includes("default.jpg")) return null;
+          return {
+            id: `anilist_${media.id}_${node.id}`,
+            malId: null,
+            name: fullName,
+            nativeName: node?.name?.native || "",
+            role: edge?.role || "SUPPORTING",
+            image: imgUrl,
+            altImages: []
+          };
+        })
+        .filter(Boolean);
+
+      return {
+        anilistId: media.id,
+        englishOrRomajiTitle: media.title?.english || media.title?.romaji || searchTerm,
+        coverImage: media.coverImage?.large || media.coverImage?.medium || "",
+        characters,
+        hasMoreCharacters: Boolean(media.characters?.pageInfo?.hasNextPage)
+      };
+    }
+
+    async function fetchAnimeFromJikan(searchTerm) {
+      const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(searchTerm)}&limit=1&sfw=true`);
+      if (!res.ok) throw new Error(`Jikan HTTP ${res.status}`);
+      const data = await res.json();
+      const anime = data?.data?.[0];
+      if (!anime) throw new Error("Jikan에서 작품을 찾지 못했습니다.");
+
+      const charRes = await fetch(`https://api.jikan.moe/v4/anime/${anime.mal_id}/characters`);
+      if (!charRes.ok) throw new Error(`Jikan 캐릭터 HTTP ${charRes.status}`);
+      const charData = await charRes.json();
+
+      const characters = (charData?.data || [])
+        .slice(0, 25)
+        .map(item => {
+          const c = item?.character;
+          const imgUrl = c?.images?.jpg?.image_url || c?.images?.webp?.image_url || "";
+          if (!c?.name || !imgUrl || imgUrl.includes("questionmark")) return null;
+          return {
+            id: `jikan_${anime.mal_id}_${c.mal_id}`,
+            malId: c.mal_id,
+            name: c.name,
+            nativeName: "",
+            role: item?.role === "Main" ? "MAIN" : "SUPPORTING",
+            image: imgUrl,
+            altImages: []
+          };
+        })
+        .filter(Boolean);
+
+      return {
+        anilistId: null,
+        englishOrRomajiTitle: anime.title_english || anime.title || searchTerm,
+        coverImage: anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url || "",
+        characters,
+        hasMoreCharacters: false
+      };
+    }
+
+    async function fetchCharacterAlternativeImages(character) {
+      const urls = new Set(character.altImages || []);
+      try {
+        const searchName = String(character.name || "").replace(/\([^)]*\)/g, "").trim();
+        if (!searchName) return Array.from(urls);
+        const res = await fetch(`https://api.jikan.moe/v4/characters?q=${encodeURIComponent(searchName)}&limit=5`);
+        if (res.ok) {
+          const json = await res.json();
+          (json?.data || []).forEach(entry => {
+            const jpg = entry?.images?.jpg?.image_url;
+            const webp = entry?.images?.webp?.image_url;
+            if (jpg && !jpg.includes("questionmark") && jpg !== character.image) urls.add(jpg);
+            if (webp && !webp.includes("questionmark") && webp !== character.image) urls.add(webp);
+          });
+        }
+      } catch (e) {
+        // 대체 이미지 조회 실패 시 무시
+      }
+      return Array.from(urls);
+    }
+
+    /**
+     * 흑백 만화 일러스트 여부 간이 감지 (Canvas 채도 검사)
+     */
+    function isLikelyBlackAndWhiteManga(imgElement) {
+      try {
+        const canvas = document.createElement("canvas");
+        const size = 48;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return false;
+        ctx.drawImage(imgElement, 0, 0, size, size);
+        const data = ctx.getImageData(0, 0, size, size).data;
+
+        let colorfulPixels = 0;
+        let totalSampled = 0;
+
+        for (let i = 0; i < data.length; i += 16) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const a = data[i + 3];
+          if (a < 128) continue;
+
+          totalSampled++;
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          const diff = maxC - minC;
+          if (diff >= 28) {
+            colorfulPixels++;
+          }
+        }
+
+        if (totalSampled === 0) return false;
+        const colorfulRatio = colorfulPixels / totalSampled;
+        return colorfulRatio < 0.05;
+      } catch (e) {
+        // CORS 등으로 픽셀 읽기가 차단된 경우 안전하게 false 반환
+        return false;
+      }
+    }
+
+    async function handleAddAnime(rawTitle) {
+      const title = String(rawTitle || "").trim();
+      if (!title) {
+        showToast("애니메이션 제목을 입력해주세요.", "warn");
+        return null;
+      }
+
+      const alreadyExists = state.animeList.find(
+        a => a.displayTitle.toLowerCase() === title.toLowerCase() || a.query.toLowerCase() === title.toLowerCase()
+      );
+      if (alreadyExists) {
+        showToast(`'${alreadyExists.displayTitle}'은(는) 이미 목록에 있습니다.`, "info");
+        return alreadyExists;
+      }
+
+      const mappedQuery = resolveSearchQuery(title);
+      showToast(`'${title}' 캐릭터를 불러오는 중...`, "info");
+
+      try {
+        let result;
+        try {
+          result = await fetchAnimeFromAniList(mappedQuery, 1);
+        } catch (aniErr) {
+          result = await fetchAnimeFromJikan(mappedQuery);
+        }
+
+        if (!result.characters || result.characters.length === 0) {
+          showToast(`'${title}'의 캐릭터 이미지를 찾지 못했습니다.`, "error");
+          return null;
+        }
+
+        const newAnime = {
+          id: `anime_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          query: mappedQuery,
+          displayTitle: title,
+          englishOrRomajiTitle: result.englishOrRomajiTitle,
+          coverImage: result.coverImage,
+          characters: result.characters,
+          pageLoaded: 1,
+          hasMoreCharacters: result.hasMoreCharacters
+        };
+
+        state.animeList.unshift(newAnime);
+        saveState();
+        renderSetupView();
+        showToast(`'${title}' (${result.characters.length}명) 추가 완료!`, "success");
+        return newAnime;
+      } catch (err) {
+        console.error(err);
+        showToast(`'${title}' 검색에 실패했습니다. 제목을 확인해주세요.`, "error");
+        return null;
+      }
+    }
+
+    async function handleLoadMoreCharacters(animeId) {
+      const anime = state.animeList.find(a => a.id === animeId);
+      if (!anime || !anime.hasMoreCharacters) return;
+
+      const nextPage = (anime.pageLoaded || 1) + 1;
+      showToast(`'${anime.displayTitle}' 추가 캐릭터를 불러오는 중...`, "info");
+
+      try {
+        const res = await fetchAnimeFromAniList(anime.query, nextPage);
+        const existingIds = new Set(anime.characters.map(c => c.id));
+        const added = res.characters.filter(c => !existingIds.has(c.id));
+
+        anime.characters.push(...added);
+        anime.pageLoaded = nextPage;
+        anime.hasMoreCharacters = Boolean(res.hasMoreCharacters) && added.length > 0;
+        saveState();
+        renderSetupView();
+        showToast(`${added.length}명의 캐릭터를 추가로 불러왔습니다!`, "success");
+      } catch (e) {
+        anime.hasMoreCharacters = false;
+        saveState();
+        renderSetupView();
+        showToast("더 불러올 캐릭터가 없습니다.", "info");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. 퀴즈 진행 로직
+     * =========================================================================
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz(customQuestionPool = null) {
+      const sourcePool = customQuestionPool && customQuestionPool.length > 0
+        ? customQuestionPool
+        : getAllCharactersPool();
+
+      if (sourcePool.length === 0) {
+        showToast("퀴즈를 시작하려면 최소 1명 이상의 캐릭터가 필요합니다.", "warn");
+        return;
+      }
+
+      const desiredCount = parseInt(document.getElementById("question-count-select").value, 10) || 20;
+      const timerSec = parseInt(document.getElementById("timer-mode-select").value, 10) || 0;
+
+      const shuffled = shuffleArray(sourcePool);
+      const selected = shuffled.slice(0, Math.min(desiredCount, shuffled.length));
+
+      state.quiz = {
+        active: true,
+        questions: selected,
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        correctCount: 0,
+        timerSeconds: timerSec,
+        timeLeft: timerSec,
+        timerInterval: null,
+        hintUsedForCurrent: false,
+        answeredCurrent: false,
+        lastWrongItem: null,
+        history: []
+      };
+
+      switchView("quiz");
+      loadQuestion(0);
+    }
+
+    function clearQuizTimer() {
+      if (state.quiz.timerInterval) {
+        clearInterval(state.quiz.timerInterval);
+        state.quiz.timerInterval = null;
+      }
+    }
+
+    function startQuestionTimer() {
+      clearQuizTimer();
+      const timerBox = document.getElementById("quiz-timer-box");
+      const timerVal = document.getElementById("quiz-timer-val");
+
+      if (!state.quiz.timerSeconds) {
+        timerBox.classList.add("hidden");
+        return;
+      }
+
+      timerBox.classList.remove("hidden");
+      state.quiz.timeLeft = state.quiz.timerSeconds;
+      timerVal.textContent = `${state.quiz.timeLeft}s`;
+
+      state.quiz.timerInterval = setInterval(() => {
+        if (state.quiz.answeredCurrent) return;
+        state.quiz.timeLeft -= 1;
+        timerVal.textContent = `${Math.max(0, state.quiz.timeLeft)}s`;
+
+        if (state.quiz.timeLeft <= 0) {
+          clearQuizTimer();
+          handleAnswerSubmission("", true);
+        }
+      }, 1000);
+    }
+
+    function loadQuestion(index) {
+      clearQuizTimer();
+      const q = state.quiz.questions[index];
+      if (!q) {
+        finishQuiz();
+        return;
+      }
+
+      state.quiz.currentIndex = index;
+      state.quiz.hintUsedForCurrent = false;
+      state.quiz.answeredCurrent = false;
+      state.quiz.lastWrongItem = null;
+
+      document.getElementById("quiz-current-num").textContent = index + 1;
+      document.getElementById("quiz-total-num").textContent = state.quiz.questions.length;
+      document.getElementById("quiz-streak-val").textContent = `🔥 ${state.quiz.streak}`;
+      document.getElementById("quiz-score-val").textContent = state.quiz.score;
+
+      const pct = Math.round((index / state.quiz.questions.length) * 100);
+      document.getElementById("quiz-progress-bar").style.width = `${pct}%`;
+
+      document.getElementById("quiz-anime-badge").textContent = q.animeShortTitle || "애니메이션";
+      document.getElementById("quiz-hint-badge").classList.add("hidden");
+      document.getElementById("quiz-hint-badge").textContent = "";
+
+      document.getElementById("answer-feedback-overlay").classList.add("hidden");
+      document.getElementById("manual-accept-wrap").classList.add("hidden");
+
+      const input = document.getElementById("answer-input");
+      input.value = "";
+      input.disabled = false;
+      document.getElementById("submit-answer-btn").disabled = false;
+
+      const img = document.getElementById("quiz-char-image");
+      const spinner = document.getElementById("image-loading-spinner");
+      spinner.classList.remove("hidden");
+
+      let bwCheckedForThisSrc = false;
+
+      img.onload = async () => {
+        spinner.classList.add("hidden");
+        if (!bwCheckedForThisSrc && !q.isCustom && isLikelyBlackAndWhiteManga(img)) {
+          bwCheckedForThisSrc = true;
+          spinner.classList.remove("hidden");
+          document.getElementById("image-loading-label").textContent = "애니 컬러 컷으로 교체 중...";
+          const alts = await fetchCharacterAlternativeImages(q);
+          if (alts.length > 0) {
+            q.altImages = alts;
+            const nextImg = alts.shift();
+            q.altImages.push(q.image);
+            q.image = nextImg;
+            img.src = nextImg;
+            return;
+          }
+          spinner.classList.add("hidden");
+          document.getElementById("image-loading-label").textContent = "애니 컷 불러오는 중...";
+        }
+      };
+
+      img.onerror = async () => {
+        if (!q.isCustom) {
+          const alts = q.altImages && q.altImages.length > 0
+            ? q.altImages
+            : await fetchCharacterAlternativeImages(q);
+          if (alts && alts.length > 0) {
+            const nextUrl = alts.shift();
+            q.altImages = alts;
+            q.image = nextUrl;
+            img.src = nextUrl;
+            return;
+          }
+        }
+        spinner.classList.add("hidden");
+        img.src = "https://placehold.co/320x400/e2e8f0/475569?text=No+Image";
+      };
+
+      img.src = q.image;
+      setTimeout(() => input.focus(), 60);
+      startQuestionTimer();
+    }
+
+    function showHintForCurrentQuestion() {
+      if (state.quiz.answeredCurrent) return;
+      const q = state.quiz.questions[state.quiz.currentIndex];
+      if (!q) return;
+
+      const koName = resolveKoreanAnswerDisplay(q);
+      const compactKo = koName.replace(/\s+/g, "");
+      const charLen = compactKo.length;
+      const firstChar = compactKo[0] || "";
+
+      state.quiz.hintUsedForCurrent = true;
+      const badge = document.getElementById("quiz-hint-badge");
+      badge.textContent = `힌트: ${charLen}글자 · 첫 글자 '${firstChar}'`;
+      badge.classList.remove("hidden");
+    }
+
+    async function swapCurrentCharacterImage() {
+      const q = state.quiz.questions[state.quiz.currentIndex];
+      if (!q || q.isCustom) {
+        showToast("직접 추가한 캐릭터는 대체 이미지가 없습니다.", "info");
+        return;
+      }
+      const spinner = document.getElementById("image-loading-spinner");
+      spinner.classList.remove("hidden");
+      document.getElementById("image-loading-label").textContent = "다른 이미지 찾는 중...";
+
+      let alts = q.altImages && q.altImages.length > 0 ? [...q.altImages] : [];
+      if (alts.length === 0) {
+        alts = await fetchCharacterAlternativeImages(q);
+      }
+
+      spinner.classList.add("hidden");
+      document.getElementById("image-loading-label").textContent = "애니 컷 불러오는 중...";
+
+      if (!alts || alts.length === 0) {
+        showToast("교체할 다른 이미지를 찾지 못했습니다.", "info");
+        return;
+      }
+
+      const prevUrl = q.image;
+      const nextUrl = alts.shift();
+      alts.push(prevUrl);
+      q.altImages = alts;
+      q.image = nextUrl;
+      document.getElementById("quiz-char-image").src = nextUrl;
+      showToast("다른 이미지로 교체했습니다!", "success");
+    }
+
+    function handleAnswerSubmission(rawAnswer, isTimeout = false, isSkip = false) {
+      if (state.quiz.answeredCurrent) return;
+      clearQuizTimer();
+
+      const q = state.quiz.questions[state.quiz.currentIndex];
+      const userAnswerText = isTimeout ? "(시간 초과)" : (isSkip ? "(패스)" : String(rawAnswer || "").trim());
+      const isCorrect = (!isTimeout && !isSkip) && checkUserAnswer(q, userAnswerText);
+
+      state.quiz.answeredCurrent = true;
+      document.getElementById("answer-input").disabled = true;
+      document.getElementById("submit-answer-btn").disabled = true;
+
+      const koDisplay = resolveKoreanAnswerDisplay(q);
+      const overlay = document.getElementById("answer-feedback-overlay");
+      const icon = document.getElementById("feedback-icon");
+      const statusText = document.getElementById("feedback-status-text");
+      const charKoEl = document.getElementById("overlay-char-ko");
+      const charNameEl = document.getElementById("overlay-char-name");
+      const animeTitleEl = document.getElementById("overlay-anime-title");
+      const manualWrap = document.getElementById("manual-accept-wrap");
+      const card = document.getElementById("quiz-card");
+
+      charKoEl.textContent = koDisplay;
+      charNameEl.textContent = koDisplay !== q.name ? q.name : "";
+      animeTitleEl.textContent = q.animeShortTitle || "";
+
+      if (isCorrect) {
+        state.quiz.streak += 1;
+        state.quiz.maxStreak = Math.max(state.quiz.maxStreak, state.quiz.streak);
+        state.quiz.correctCount += 1;
+
+        const basePoints = state.quiz.hintUsedForCurrent ? 70 : 100;
+        const streakBonus = Math.min(50, (state.quiz.streak - 1) * 10);
+        state.quiz.score += basePoints + streakBonus;
+
+        document.getElementById("quiz-streak-val").textContent = `🔥 ${state.quiz.streak}`;
+        document.getElementById("quiz-score-val").textContent = state.quiz.score;
+
+        icon.textContent = "🎉";
+        statusText.textContent = state.quiz.streak >= 3 ? `${state.quiz.streak}연속 정답!` : "정답입니다!";
+        statusText.className = "text-xl font-black text-emerald-600";
+        manualWrap.classList.add("hidden");
+        state.quiz.lastWrongItem = null;
+      } else {
+        state.quiz.streak = 0;
+        document.getElementById("quiz-streak-val").textContent = "🔥 0";
+
+        icon.textContent = isTimeout ? "⏰" : (isSkip ? "⏭️" : "😅");
+        statusText.textContent = isTimeout ? "시간 초과!" : (isSkip ? "패스했습니다" : "아쉽지만 오답!");
+        statusText.className = "text-xl font-black text-rose-600";
+
+        card.classList.remove("animate-shake");
+        void card.offsetWidth;
+        card.classList.add("animate-shake");
+
+        if (!isTimeout && !isSkip && userAnswerText) {
+          manualWrap.classList.remove("hidden");
+          state.quiz.lastWrongItem = {
+            character: q,
+            userAnswer: userAnswerText,
+            koDisplay
+          };
+        } else {
+          manualWrap.classList.add("hidden");
+          state.quiz.lastWrongItem = null;
+        }
+      }
+
+      const historyEntry = {
+        character: q,
+        koDisplay,
+        userAnswer: userAnswerText,
+        isCorrect
+      };
+      state.quiz.history.push(historyEntry);
+      overlay.classList.remove("hidden");
+
+      setTimeout(() => {
+        document.getElementById("overlay-next-btn").focus();
+      }, 60);
+    }
+
+    function acceptLastWrongAsCorrect() {
+      const item = state.quiz.lastWrongItem;
+      if (!item || !state.quiz.answeredCurrent) return;
+
+      const key = item.koDisplay || item.character.name;
+      if (!state.customAliases[key]) state.customAliases[key] = [];
+      if (!state.customAliases[key].includes(item.userAnswer)) {
+        state.customAliases[key].push(item.userAnswer);
+      }
+      saveState();
+      updateAliasBadge();
+
+      // 점수 및 이력 소급 반영
+      state.quiz.streak += 1;
+      state.quiz.maxStreak = Math.max(state.quiz.maxStreak, state.quiz.streak);
+      state.quiz.correctCount += 1;
+      state.quiz.score += 100;
+
+      document.getElementById("quiz-streak-val").textContent = `🔥 ${state.quiz.streak}`;
+      document.getElementById("quiz-score-val").textContent = state.quiz.score;
+
+      const lastHist = state.quiz.history[state.quiz.history.length - 1];
+      if (lastHist) lastHist.isCorrect = true;
+
+      document.getElementById("feedback-icon").textContent = "🏷️";
+      document.getElementById("feedback-status-text").textContent = "정답 인정 & 사전에 저장됨!";
+      document.getElementById("feedback-status-text").className = "text-xl font-black text-emerald-600";
+      document.getElementById("manual-accept-wrap").classList.add("hidden");
+      state.quiz.lastWrongItem = null;
+      showToast(`'${item.userAnswer}'을(를) '${key}'의 정답으로 저장했습니다.`, "success");
+    }
+
+    function goToNextQuestion() {
+      const nextIdx = state.quiz.currentIndex + 1;
+      if (nextIdx >= state.quiz.questions.length) {
+        finishQuiz();
+      } else {
+        loadQuestion(nextIdx);
+      }
+    }
+
+    function finishQuiz() {
+      clearQuizTimer();
+      state.quiz.active = false;
+      document.getElementById("quiz-progress-bar").style.width = "100%";
+
+      const total = state.quiz.questions.length;
+      const correct = state.quiz.correctCount;
+      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById("result-score").textContent = state.quiz.score;
+      document.getElementById("result-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("result-correct-count").textContent = `${correct}/${total}`;
+      document.getElementById("result-max-streak").textContent = state.quiz.maxStreak;
+
+      let trophy = "🏆";
+      let comment = "훌륭해요! 애니메이션 캐릭터 지식이 대단하시네요!";
+      if (accuracy >= 90) {
+        trophy = "👑";
+        comment = "완벽에 가까운 실력! 진정한 애니 마스터입니다!";
+      } else if (accuracy >= 60) {
+        trophy = "🎉";
+        comment = "좋아요! 대부분의 캐릭터를 정확히 맞히셨어요!";
+      } else if (accuracy >= 30) {
+        trophy = "✨";
+        comment = "나쁘지 않아요! 오답 복습으로 더 많은 캐릭터를 익혀보세요!";
+      } else {
+        trophy = "🌱";
+        comment = "처음엔 다 그런 법! 힌트와 별명 기능을 활용해 다시 도전해보세요!";
+      }
+
+      document.getElementById("result-trophy").textContent = trophy;
+      document.getElementById("result-comment").textContent = comment;
+
+      const wrongItems = state.quiz.history.filter(h => !h.isCorrect);
+      const retryWrongBtn = document.getElementById("retry-wrong-btn");
+      retryWrongBtn.disabled = wrongItems.length === 0;
+      retryWrongBtn.classList.toggle("opacity-40", wrongItems.length === 0);
+      retryWrongBtn.classList.toggle("cursor-not-allowed", wrongItems.length === 0);
+
+      renderResultReviewGrid();
+      switchView("result");
+    }
+
+    /**
+     * =========================================================================
+     * 7. 화면 전환 및 UI 렌더링
+     * =========================================================================
+     */
+    function switchView(viewName) {
+      const setupEl = document.getElementById("setup-view");
+      const quizEl = document.getElementById("quiz-view");
+      const resultEl = document.getElementById("result-view");
+
+      setupEl.classList.add("hidden");
+      quizEl.classList.add("hidden");
+      resultEl.classList.add("hidden");
+
+      if (viewName === "quiz") {
+        quizEl.classList.remove("hidden");
+      } else if (viewName === "result") {
+        resultEl.classList.remove("hidden");
+      } else {
+        clearQuizTimer();
+        state.quiz.active = false;
+        setupEl.classList.remove("hidden");
+        renderSetupView();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderSetupView() {
+      const pool = getAllCharactersPool();
+      const animeCount = state.animeList.length;
+      const charCount = pool.length;
+
+      document.getElementById("anime-count-badge").textContent = animeCount;
+      document.getElementById("char-count-badge").textContent = charCount;
+      document.getElementById("pool-count-label").textContent = `${charCount}명`;
+
+      const startBtn = document.getElementById("start-quiz-btn");
+      startBtn.disabled = charCount === 0;
+
+      const container = document.getElementById("anime-list-container");
+      container.innerHTML = "";
+
+      if (state.animeList.length === 0 && state.customCharacters.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 text-slate-500 text-sm">
+            아직 추가된 애니메이션이 없습니다.<br>
+            왼쪽에서 제목을 검색하거나 리스트를 붙여넣어 보세요!
+          </div>
+        `;
+      } else {
+        if (state.customCharacters.length > 0) {
+          const customCard = document.createElement("div");
+          customCard.className = "flex items-center justify-between gap-3 p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/80";
+          customCard.innerHTML = `
+            <div class="min-w-0">
+              <p class="text-sm font-extrabold text-indigo-900">🖼️ 직접 추가한 캐릭터</p>
+              <p class="text-xs text-indigo-700">${state.customCharacters.length}명 등록됨</p>
+            </div>
+            <button id="clear-custom-chars-btn" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition shrink-0">
+              비우기
+            </button>
+          `;
+          container.appendChild(customCard);
+          const clearCustomBtn = customCard.querySelector("#clear-custom-chars-btn");
+          if (clearCustomBtn) {
+            clearCustomBtn.addEventListener("click", () => {
+              state.customCharacters = [];
+              saveState();
+              renderSetupView();
+              showToast("직접 추가한 캐릭터를 비웠습니다.", "info");
+            });
+          }
+        }
+
+        state.animeList.forEach(anime => {
+          const card = document.createElement("div");
+          card.className = "flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 hover:bg-slate-100/90 border border-slate-200/80 transition";
+          card.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${anime.coverImage || 'https://placehold.co/60x80/e2e8f0/475569?text=Anime'}" referrerpolicy="no-referrer" alt="" class="w-10 h-14 rounded-xl object-cover bg-slate-200 shrink-0" onerror="this.src='https://placehold.co/60x80/e2e8f0/475569?text=Anime'">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(anime.displayTitle)}</p>
+                <p class="text-xs text-slate-500 truncate">${escapeHtml(anime.englishOrRomajiTitle || anime.query)}</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-[11px] font-bold text-indigo-600">${anime.characters.length}명 확보</span>
+                  ${anime.hasMoreCharacters ? `<button data-load-more="${anime.id}" class="text-[11px] font-bold text-sky-600 hover:text-sky-500 underline">+더 불러오기</button>` : ""}
+                </div>
+              </div>
+            </div>
+            <button data-remove-anime="${anime.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 hover:border-rose-200 transition shrink-0" title="목록에서 제거">
+              삭제
+            </button>
+          `;
+          container.appendChild(card);
+        });
+
+        container.querySelectorAll("[data-remove-anime]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-remove-anime");
+            state.animeList = state.animeList.filter(a => a.id !== id);
+            saveState();
+            renderSetupView();
+            showToast("목록에서 삭제했습니다.", "info");
+          });
+        });
+
+        container.querySelectorAll("[data-load-more]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-load-more");
+            handleLoadMoreCharacters(id);
+          });
+        });
+      }
+
+      renderCharacterPreviewGrid(pool);
+      updateAliasBadge();
+    }
+
+    function renderCharacterPreviewGrid(pool) {
+      const grid = document.getElementById("character-preview-grid");
+      grid.innerHTML = "";
+      const sample = shuffleArray(pool).slice(0, 10);
+
+      if (sample.length === 0) {
+        for (let i = 0; i < 5; i++) {
+          const ph = document.createElement("div");
+          ph.className = "aspect-[3/4] rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 text-xs font-bold";
+          ph.textContent = "?";
+          grid.appendChild(ph);
+        }
+        return;
+      }
+
+      sample.forEach(c => {
+        const item = document.createElement("div");
+        item.className = "group relative aspect-[3/4] rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-xs";
+        item.innerHTML = `
+          <img src="${c.image}" referrerpolicy="no-referrer" alt="${escapeHtml(c.name)}" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/120x160/e2e8f0/475569?text=Char'">
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/85 via-slate-900/45 to-transparent p-1.5">
+            <p class="text-[10px] font-bold text-white truncate">${escapeHtml(resolveKoreanAnswerDisplay(c))}</p>
+          </div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function renderPopularChips() {
+      const container = document.getElementById("popular-chips");
+      container.innerHTML = "";
+      POPULAR_ANIME_PRESETS.forEach(title => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-300 transition";
+        btn.textContent = `+ ${title}`;
+        btn.addEventListener("click", () => handleAddAnime(title));
+        container.appendChild(btn);
+      });
+    }
+
+    function renderResultReviewGrid() {
+      const grid = document.getElementById("result-review-grid");
+      grid.innerHTML = "";
+
+      state.quiz.history.forEach(item => {
+        const c = item.character;
+        const koDisplayName = item.koDisplay || resolveKoreanAnswerDisplay(c);
+        const card = document.createElement("div");
+        card.className = `rounded-2xl overflow-hidden bg-white border-2 shadow-xs ${item.isCorrect ? "border-emerald-400" : "border-rose-300"} flex flex-col`;
+        card.innerHTML = `
+          <div class="relative h-44 bg-slate-100">
+            <img src="${c.image}" referrerpolicy="no-referrer" alt="" class="w-full h-full object-cover object-top" onerror="this.src='https://placehold.co/200x260/e2e8f0/475569?text=Char'">
+            <span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg text-[11px] font-black ${item.isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}">
+              ${item.isCorrect ? "정답" : "오답"}
+            </span>
+          </div>
+          <div class="p-3 flex-1 flex flex-col justify-between space-y-1">
+            <div>
+              <p class="text-xs sm:text-sm font-black text-slate-900 leading-tight">${escapeHtml(koDisplayName)}</p>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(c.name)}</p>
+              <p class="text-[11px] text-indigo-600 font-semibold truncate mt-1">${escapeHtml(c.animeShortTitle)}</p>
+            </div>
+            ${!item.isCorrect ? `<p class="text-[11px] text-rose-600 font-medium pt-1 border-t border-slate-100 truncate">내 입력: ${escapeHtml(item.userAnswer)}</p>` : ""}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function updateAliasBadge() {
+      const total = Object.values(state.customAliases).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+      document.getElementById("alias-count-badge").textContent = total;
+    }
+
+    function renderAliasModalList() {
+      const container = document.getElementById("alias-list-container");
+      container.innerHTML = "";
+      const entries = Object.entries(state.customAliases).filter(([, list]) => Array.isArray(list) && list.length > 0);
+      if (entries.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">아직 저장된 커스텀 별칭이 없습니다.</p>`;
+        return;
+      }
+
+      entries.forEach(([charKey, aliases]) => {
+        const row = document.createElement("div");
+        row.className = "p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2";
+        row.innerHTML = `
+          <div>
+            <p class="text-xs font-black text-indigo-700">${escapeHtml(charKey)}</p>
+            <div class="flex flex-wrap gap-1.5 mt-1.5">
+              ${aliases.map(a => `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-200">${escapeHtml(a)}</span>`).join("")}
+            </div>
+          </div>
+          <button data-delete-alias-key="${escapeHtml(charKey)}" class="text-xs font-bold text-rose-600 hover:text-rose-500 shrink-0">삭제</button>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll("[data-delete-alias-key]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.getAttribute("data-delete-alias-key");
+          delete state.customAliases[k];
+          saveState();
+          updateAliasBadge();
+          renderAliasModalList();
+          showToast("별칭을 삭제했습니다.", "info");
+        });
+      });
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colorClass =
+        type === "success" ? "bg-emerald-600 border-emerald-500 text-white" :
+        type === "error" ? "bg-rose-600 border-rose-500 text-white" :
+        type === "warn" ? "bg-amber-500 border-amber-400 text-white" :
+        "bg-slate-900 border-slate-800 text-white";
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border ${colorClass} shadow-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-2 animate-pop-in`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(6px)";
+        toast.style.transition = "all 0.22s ease";
+        setTimeout(() => toast.remove(), 240);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /**
+     * =========================================================================
+     * 8. 이벤트 바인딩 및 초기화
+     * =========================================================================
+     */
+    function bindEvents() {
+      document.getElementById("brand-home-btn").addEventListener("click", () => switchView("setup"));
+      document.getElementById("nav-setup-btn").addEventListener("click", () => switchView("setup"));
+
+      // 전체 HTML 소스코드 원클릭 복사
+      document.getElementById("copy-source-code-btn").addEventListener("click", () => {
+        const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const tempTextarea = document.createElement("textarea");
+        tempTextarea.value = fullHtml;
+        tempTextarea.style.position = "fixed";
+        tempTextarea.style.opacity = "0";
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+        try {
+          document.execCommand("copy");
+          showToast("전체 HTML 코드가 클립보드에 복사되었습니다!", "success");
+        } catch (err) {
+          showToast("복사에 실패했습니다. 우측 에디터에서 직접 복사해주세요.", "error");
+        } finally {
+          document.body.removeChild(tempTextarea);
+        }
+      });
+
+      // 단일 검색 추가
+      const singleInput = document.getElementById("single-anime-input");
+      document.getElementById("add-single-anime-btn").addEventListener("click", async () => {
+        const val = singleInput.value.trim();
+        if (!val) return;
+        const added = await handleAddAnime(val);
+        if (added) singleInput.value = "";
+      });
+      singleInput.addEventListener("keydown", async (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const val = singleInput.value.trim();
+          if (!val) return;
+          const added = await handleAddAnime(val);
+          if (added) singleInput.value = "";
+        }
+      });
+
+      // 샘플 리스트 채우기
+      document.getElementById("fill-sample-list-btn").addEventListener("click", () => {
+        document.getElementById("bulk-anime-textarea").value = "기생수\n귀멸의 칼날\n주술회전\n체인소맨\n스파이 패밀리";
+        showToast("샘플 리스트를 입력창에 채웠습니다.", "info");
+      });
+
+      // 일괄 추가 큐
+      document.getElementById("bulk-add-btn").addEventListener("click", async () => {
+        const rawText = document.getElementById("bulk-anime-textarea").value || "";
+        const titles = rawText
+          .split(/[\n,]+/)
+          .map(t => t.trim())
+          .filter(Boolean);
+
+        if (titles.length === 0) {
+          showToast("추가할 애니메이션 제목을 입력해주세요.", "warn");
+          return;
+        }
+
+        const bulkBtn = document.getElementById("bulk-add-btn");
+        const progressEl = document.getElementById("bulk-progress-text");
+        bulkBtn.disabled = true;
+
+        let successCount = 0;
+        for (let i = 0; i < titles.length; i++) {
+          progressEl.textContent = `불러오는 중... (${i + 1}/${titles.length}) - ${titles[i]}`;
+          const res = await handleAddAnime(titles[i]);
+          if (res) successCount++;
+          await new Promise(r => setTimeout(r, 350));
+        }
+
+        progressEl.textContent = `완료: ${successCount}/${titles.length}개 작품 처리됨`;
+        bulkBtn.disabled = false;
+      });
+
+      // 전체 비우기 & 미리보기 셔플
+      document.getElementById("clear-all-anime-btn").addEventListener("click", () => {
+        state.animeList = [];
+        state.customCharacters = [];
+        saveState();
+        renderSetupView();
+        showToast("내 애니 목록을 모두 비웠습니다.", "info");
+      });
+
+      document.getElementById("shuffle-preview-btn").addEventListener("click", () => {
+        renderCharacterPreviewGrid(getAllCharactersPool());
+      });
+
+      // 퀴즈 시작 및 플레이
+      document.getElementById("start-quiz-btn").addEventListener("click", () => startQuiz());
+      document.getElementById("quit-quiz-btn").addEventListener("click", () => switchView("setup"));
+      document.getElementById("hint-btn").addEventListener("click", () => showHintForCurrentQuestion());
+      document.getElementById("swap-anime-image-btn").addEventListener("click", () => swapCurrentCharacterImage());
+
+      document.getElementById("answer-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (state.quiz.answeredCurrent) {
+          goToNextQuestion();
+          return;
+        }
+        const val = document.getElementById("answer-input").value;
+        handleAnswerSubmission(val, false, false);
+      });
+
+      document.getElementById("skip-question-btn").addEventListener("click", () => {
+        handleAnswerSubmission("", false, true);
+      });
+
+      document.getElementById("overlay-next-btn").addEventListener("click", () => goToNextQuestion());
+      document.getElementById("manual-accept-btn").addEventListener("click", () => acceptLastWrongAsCorrect());
+
+      // 결과 화면 버튼
+      document.getElementById("retry-wrong-btn").addEventListener("click", () => {
+        const wrongChars = state.quiz.history.filter(h => !h.isCorrect).map(h => h.character);
+        if (wrongChars.length > 0) {
+          startQuiz(wrongChars);
+        }
+      });
+      document.getElementById("play-again-btn").addEventListener("click", () => startQuiz());
+      document.getElementById("back-to-setup-btn").addEventListener("click", () => switchView("setup"));
+
+      // 내 정답 사전 모달
+      const aliasModal = document.getElementById("alias-modal");
+      document.getElementById("open-alias-modal-btn").addEventListener("click", () => {
+        renderAliasModalList();
+        aliasModal.classList.remove("hidden");
+      });
+      document.getElementById("close-alias-modal-btn").addEventListener("click", () => aliasModal.classList.add("hidden"));
+
+      document.getElementById("add-alias-btn").addEventListener("click", () => {
+        const key = document.getElementById("alias-char-key-input").value.trim();
+        const val = document.getElementById("alias-value-input").value.trim();
+        if (!key || !val) {
+          showToast("캐릭터 이름과 별칭을 모두 입력해주세요.", "warn");
+          return;
+        }
+        if (!state.customAliases[key]) state.customAliases[key] = [];
+        if (!state.customAliases[key].includes(val)) {
+          state.customAliases[key].push(val);
+        }
+        saveState();
+        updateAliasBadge();
+        renderAliasModalList();
+        document.getElementById("alias-value-input").value = "";
+        showToast(`'${val}' 별칭이 추가되었습니다.`, "success");
+      });
+
+      // 직접 캐릭터 추가 모달
+      const customModal = document.getElementById("custom-char-modal");
+      document.getElementById("open-custom-char-btn").addEventListener("click", () => customModal.classList.remove("hidden"));
+      document.getElementById("close-custom-char-btn").addEventListener("click", () => customModal.classList.add("hidden"));
+      document.getElementById("cancel-custom-char-btn").addEventListener("click", () => customModal.classList.add("hidden"));
+
+      document.getElementById("save-custom-char-btn").addEventListener("click", async () => {
+        const nameInput = document.getElementById("custom-char-name");
+        const animeInput = document.getElementById("custom-char-anime");
+        const urlInput = document.getElementById("custom-char-url");
+        const fileInput = document.getElementById("custom-char-file");
+
+        const charName = nameInput.value.trim();
+        const animeTitle = animeInput.value.trim() || "직접 추가한 캐릭터";
+        let imgSrc = urlInput.value.trim();
+
+        if (!charName) {
+          showToast("캐릭터 이름을 입력해주세요.", "warn");
+          return;
+        }
+
+        if (fileInput.files && fileInput.files[0]) {
+          imgSrc = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => resolve("");
+            reader.readAsDataURL(fileInput.files[0]);
+          });
+        }
+
+        if (!imgSrc) {
+          showToast("이미지 URL을 입력하거나 파일을 선택해주세요.", "warn");
+          return;
+        }
+
+        state.customCharacters.push({
+          id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name: charName,
+          koreanName: charName,
+          animeTitle,
+          image: imgSrc,
+          isCustom: true
+        });
+
+        saveState();
+        renderSetupView();
+        customModal.classList.add("hidden");
+        nameInput.value = "";
+        animeInput.value = "";
+        urlInput.value = "";
+        fileInput.value = "";
+        showToast(`'${charName}' 캐릭터가 추가되었습니다!`, "success");
+      });
+    }
+
+    function init() {
+      loadState();
+      renderPopularChips();
+      bindEvents();
+      renderSetupView();
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+
+</body></html>
